@@ -1,7 +1,9 @@
 package com.example.demo.Service;
 import com.example.demo.DTOs.UserRequestDTO;
-import com.example.demo.DTOs.UserResponseDTO;
 import com.example.demo.Entity.UserEntity;
+import com.example.demo.Exeption.BusinessException;
+import com.example.demo.Exeption.ConflictException;
+import com.example.demo.Exeption.InaceptablebleAccount;
 import com.example.demo.Mapper.UserMapper;
 import com.example.demo.Repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -14,8 +16,8 @@ public class UserService {
     private final UserRepository userRepository;
 
 
-    public UserResponseDTO findingUserByID(Long id) {
-        return userRepository.findById(id).map(UserMapper::toDTO).orElse(null);
+    public void findingUserByID(Long id) {
+        userRepository.findById(id).map(UserMapper::toDTO).orElseThrow(() -> new BusinessException("User not found"));
     }
 
 
@@ -27,22 +29,65 @@ public class UserService {
                 .cpf(userRequestDTO.cpf())
                 .password(userRequestDTO.password())
                 .build();
+
+        if (userRequestDTO.email().equals(userEntity.getEmail())) {
+            throw new ConflictException("This email already exists");
+        }
+        if (userRequestDTO.cpf().equals(userEntity.getCpf())) {
+            throw new ConflictException("This CPF already exists");
+        }
+        if (userRequestDTO.phoneNumber().equals(userEntity.getPhoneNumber())) {
+            throw new ConflictException("This phone number already exists");
+        }
+        if (userRequestDTO.cpf().length() != 11) {
+            throw new InaceptablebleAccount("CPF must have 11 digits");
+        }
+        if(userRequestDTO.password().length() < 6) {
+            throw new InaceptablebleAccount("Password must have at least 6 characters");
+        }
+        if(userRequestDTO.phoneNumber().length() < 10 || userRequestDTO.phoneNumber().length() > 11) {
+            throw new InaceptablebleAccount("Phone number must have 10 or 11 digits");
+
+        }
         userRepository.save(userEntity);
     }
 
-    public void updateUser(UserRequestDTO userRequestDTO, Long id){
+    public void updateUser(UserRequestDTO userRequestDTO, Long id) {
 
-        UserEntity user= userRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
+        UserEntity user = userRepository.findById(id).orElseThrow(() -> new BusinessException("User not found"));
         user.setFullName(userRequestDTO.fullName());
         user.setEmail(userRequestDTO.email());
         user.setPhoneNumber(userRequestDTO.phoneNumber());
         user.setCpf(userRequestDTO.cpf());
         user.setPassword(userRequestDTO.password());
-        userRepository.save(user);
+
+
+        if (userRequestDTO.email().equals(user.getEmail())) {
+            throw new ConflictException("This email already exists");
+        }
+        if (userRequestDTO.cpf().equals(user.getCpf())) {
+            throw new ConflictException("This CPF already exists");
+        }
+        if (userRequestDTO.phoneNumber().equals(user.getPhoneNumber())) {
+            throw new ConflictException("This phone number already exists");
+        }
+        if (userRequestDTO.cpf().length() != 11) {
+            throw new InaceptablebleAccount("CPF must have 11 digits");
+        }
+        if(userRequestDTO.password().length() < 6) {
+            throw new InaceptablebleAccount("Password must have at least 6 characters");
+        }
+        if(userRequestDTO.phoneNumber().length() < 10 || userRequestDTO.phoneNumber().length() > 11) {
+            throw new InaceptablebleAccount("Phone number must have 10 or 11 digits");
+
         }
 
+        userRepository.save(user);
+    }
+
+
     public void deleteUser(Long id){
-        userRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
+        userRepository.findById(id).orElseThrow(() -> new BusinessException("User not found"));
         userRepository.deleteById(id);
     }
 }

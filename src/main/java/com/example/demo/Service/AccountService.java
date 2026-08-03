@@ -1,8 +1,8 @@
 package com.example.demo.Service;
 
 import com.example.demo.DTOs.AccountRequestDTO;
-import com.example.demo.DTOs.AccountResponseDTO;
 import com.example.demo.Entity.AccountEntity;
+import com.example.demo.Exeption.BusinessException;
 import com.example.demo.Mapper.AccountMapper;
 import com.example.demo.Repository.AccountRepository;
 import lombok.RequiredArgsConstructor;
@@ -14,8 +14,8 @@ public class AccountService {
 
     private final AccountRepository accountRepository;
 
-    public AccountResponseDTO findAccountById(Long id){
-      return accountRepository.findById(id).map(AccountMapper::toDTO).orElseThrow(() -> new RuntimeException("Account not found"));
+    public void findAccountById(Long id){
+        accountRepository.findById(id).map(AccountMapper::toDTO).orElseThrow(() -> new BusinessException("Account not found"));
 
     }
 
@@ -31,7 +31,7 @@ public class AccountService {
     }
 
     public void updateBankAccount(AccountRequestDTO accountRequestDTO, Long id){
-        AccountEntity account= accountRepository.findById(id).orElseThrow(() -> new RuntimeException("Account not found"));
+        AccountEntity account= accountRepository.findById(id).orElseThrow(() -> new BusinessException("Account not found"));
         account.setBankBranch(accountRequestDTO.bankBranch());
         account.setBalance(accountRequestDTO.balance());
         account.setAccountStatus(accountRequestDTO.accountStatus());
@@ -40,7 +40,7 @@ public class AccountService {
     }
 
     public void deleteBankAccount(Long id){
-        accountRepository.findById(id).orElseThrow(() -> new RuntimeException("Account not found"));
+        accountRepository.findById(id).orElseThrow(() -> new BusinessException("Account not found"));
         accountRepository.deleteById(id);
 
 

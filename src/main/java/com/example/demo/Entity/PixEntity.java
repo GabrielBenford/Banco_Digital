@@ -35,4 +35,6 @@ public class PixEntity {
 
     @ManyToMany(mappedBy = "pixKeys")
     private List<AccountEntity> accounts = new ArrayList<>();
+
+
 }

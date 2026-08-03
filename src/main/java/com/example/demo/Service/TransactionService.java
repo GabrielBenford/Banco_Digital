@@ -1,16 +1,77 @@
 package com.example.demo.Service;
-
-
+import com.example.demo.DTOs.PixRequestDTO;
+import com.example.demo.Entity.AccountEntity;
+import com.example.demo.Entity.PixEntity;
+import com.example.demo.Entity.TransactionEntity;
+import com.example.demo.Enums.AccountStatus;
+import com.example.demo.Enums.Status;
+import com.example.demo.Enums.TransactionType;
+import com.example.demo.Exeption.BusinessException;
+import com.example.demo.Exeption.InaceptablebleAccount;
+import com.example.demo.Repository.AccountRepository;
+import com.example.demo.Repository.PixRepository;
 import com.example.demo.Repository.TransactionRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.UUID;
 
-@Service
+
 @RequiredArgsConstructor
-@Transactional
+@Service
 public class TransactionService {
 
     private final TransactionRepository transactionRepository;
+    private final PixRepository pixRepository;
+    private final AccountRepository accountRepository;
 
+    @Transactional
+    public void pixTransaction(PixRequestDTO pix, Long id, BigDecimal amount) {
+
+        AccountEntity origin = accountRepository.findById(id).orElseThrow(() -> new BusinessException("Origin account not found"));
+
+        if (origin.getAccountStatus() != AccountStatus.ACTIVE) {
+            throw new InaceptablebleAccount("Origin account is not active");
+        }
+
+        if (origin.getBalance().compareTo(amount) < 0) {
+            throw new IllegalArgumentException("Insufficient balance");
+        }
+
+        PixEntity pixEntity = pixRepository.findByChavePix(pix.chavePix());
+
+        if (pixEntity == null) {
+            throw new IllegalArgumentException("Pix key not found");
+        }
+
+
+        AccountEntity destination = pixEntity.getAccounts().getFirst();
+
+        if (destination.getAccountStatus() != AccountStatus.ACTIVE) {
+            throw new InaceptablebleAccount("Destination account is not active");
+        }
+
+        origin.setBalance(origin.getBalance().subtract(amount));
+        destination.setBalance(destination.getBalance().add(amount));
+
+        accountRepository.save(origin);
+        accountRepository.save(destination);
+
+
+        TransactionEntity transactionEntity= TransactionEntity.builder()
+                .sourceAccount(origin)
+                .destinationAccount(destination)
+                .amount(amount)
+                .status(Status.COMPLETED)
+                .description("Pix transaction from account " + origin.getUser().getFullName() + " to account " + destination.getUser().getFullName())
+                .transactionDate(Instant.now())
+                .transactionType(TransactionType.PIX)
+                .idempotencyKey(UUID.randomUUID().toString())
+                .build();
+
+
+        transactionRepository.save(transactionEntity);
+    }
 }
