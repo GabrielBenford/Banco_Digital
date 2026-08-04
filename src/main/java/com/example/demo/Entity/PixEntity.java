@@ -1,5 +1,4 @@
 package com.example.demo.Entity;
-import com.example.demo.Enums.PixType;
 import com.example.demo.Enums.Status;
 import com.example.demo.Enums.TransactionType;
 import jakarta.persistence.*;
@@ -24,7 +23,7 @@ public class PixEntity {
 
     @Column(name = "pix_type",nullable = false,unique = true)
     @Enumerated(EnumType.STRING)
-    private PixType pixType;
+    private TransactionType pixType;
 
     @Column(name = "chave_pix", nullable = false, unique = true)
     private String chavePix;

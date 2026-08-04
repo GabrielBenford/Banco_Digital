@@ -7,6 +7,7 @@ import com.example.demo.Exeption.InaceptablebleAccount;
 import com.example.demo.Mapper.UserMapper;
 import com.example.demo.Repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -14,7 +15,7 @@ import org.springframework.stereotype.Service;
 public class UserService {
 
     private final UserRepository userRepository;
-
+    private final PasswordEncoder passwordEncoder;
 
     public void findingUserByID(Long id) {
         userRepository.findById(id).map(UserMapper::toDTO).orElseThrow(() -> new BusinessException("User not found"));
@@ -27,7 +28,7 @@ public class UserService {
                 .email(userRequestDTO.email())
                 .phoneNumber(userRequestDTO.phoneNumber())
                 .cpf(userRequestDTO.cpf())
-                .password(userRequestDTO.password())
+                .password(passwordEncoder.encode(userRequestDTO.password()))
                 .build();
 
         if (userRequestDTO.email().equals(userEntity.getEmail())) {
@@ -59,7 +60,7 @@ public class UserService {
         user.setEmail(userRequestDTO.email());
         user.setPhoneNumber(userRequestDTO.phoneNumber());
         user.setCpf(userRequestDTO.cpf());
-        user.setPassword(userRequestDTO.password());
+        user.setPassword(passwordEncoder.encode(userRequestDTO.password()));
 
 
         if (userRequestDTO.email().equals(user.getEmail())) {

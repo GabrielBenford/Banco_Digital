@@ -2,7 +2,6 @@ package com.example.demo.Controllers;
 
 
 import com.example.demo.DTOs.PixRequestDTO;
-import com.example.demo.Enums.PixType;
 import com.example.demo.Service.TransactionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

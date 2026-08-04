@@ -1,12 +1,12 @@
 package com.example.demo.DTOs;
 
-import com.example.demo.Enums.PixType;
 import com.example.demo.Enums.Status;
+import com.example.demo.Enums.TransactionType;
 import jakarta.validation.constraints.NotBlank;
 
 public record PixRequestDTO(
         @NotBlank
-        PixType pixType,
+        TransactionType pixType,
         @NotBlank
         String chavePix,
         @NotBlank
