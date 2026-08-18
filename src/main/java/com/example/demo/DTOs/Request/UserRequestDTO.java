@@ -1,8 +1,7 @@
-package com.example.demo.DTOs;
+package com.example.demo.DTOs.Request;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import org.antlr.v4.runtime.misc.NotNull;
 
 public record UserRequestDTO(@NotBlank
                              String fullName,

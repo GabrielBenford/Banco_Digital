@@ -1,4 +1,7 @@
 package com.example.demo.Enums;
 
-public enum AccountStatus {ACTIVE, INACTIVE, BLOCKED, CLOSED
+
+import jakarta.validation.constraints.NotNull;
+
+public enum AccountStatus {@NotNull ACTIVE, @NotNull INACTIVE, @NotNull BLOCKED, @NotNull CLOSED
 }

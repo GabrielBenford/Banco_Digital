@@ -17,7 +17,7 @@ import java.time.ZoneOffset;
 public class TokenService {
 
 
-    @Value("${JWT_SECRET}")
+    @Value("${Secret_key}")
     private String secret;
 
 

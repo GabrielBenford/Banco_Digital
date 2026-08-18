@@ -1,0 +1,30 @@
+services:
+  digital-bank:
+    image: banco_digital
+    container_name: bank
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8081:8080"
+    depends_on:
+      - postgres
+    environment:
+        SPRING_DATASOURCE_URL: $${spring.datasource.url}
+        SPRING_DATASOURCE_USERNAME: $${spring.datasource.username}
+        SPRING_DATASOURCE_PASSWORD: $${spring.datasource.password}
+        Secret_key: $${Secret_key}
+
+  postgres:
+    image: postgres:18.4
+    container_name: bank-postgres
+    environment:
+      POSTGRES_DB: $${postgres.url}
+      POSTGRES_USER: $${spring.datasource.username}
+      POSTGRES_PASSWORD: $${spring.datasource.password}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+volumes:
+  postgres_data:

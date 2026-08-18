@@ -21,7 +21,7 @@ public class PixEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "pix_type",nullable = false,unique = true)
+    @Column(name = "pix_type",nullable = false)
     @Enumerated(EnumType.STRING)
     private TransactionType pixType;
 
@@ -32,8 +32,8 @@ public class PixEntity {
     @Enumerated(EnumType.STRING)
     private Status status;
 
-    @ManyToMany(mappedBy = "pixKeys")
-    private List<AccountEntity> accounts = new ArrayList<>();
-
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "account_id", nullable = false)
+    private AccountEntity account;
 
 }

@@ -1,6 +1,7 @@
 package com.example.demo.Entity;
 
 import com.example.demo.Enums.AccountStatus;
+import com.example.demo.Enums.BankBranchNumber;
 import com.example.demo.Enums.Status;
 import jakarta.persistence.*;
 import lombok.*;
@@ -23,13 +24,14 @@ public class AccountEntity {
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name="bank_branch", nullable = false,unique = true)
-    private int bankBranch;
+    @Column(name="bank_branch", nullable = false)
+    @Enumerated(EnumType.ORDINAL)
+    private BankBranchNumber bankBranch;
 
     @Column(name="balance", precision = 10, scale = 2)
     private BigDecimal balance;
 
-    @Column(name = "account_status", nullable = false)
+    @Column(name = "status", nullable = false)
     @Enumerated(EnumType.STRING)
     private AccountStatus accountStatus;
 
@@ -37,11 +39,6 @@ public class AccountEntity {
     @JoinColumn(name = "user_id", nullable = false, updatable = false)
     private UserEntity user;
 
-    @ManyToMany(cascade = CascadeType.PERSIST)
-    @JoinTable(
-        name = "account_pix",
-        joinColumns = @JoinColumn(name = "account_id"),
-        inverseJoinColumns = @JoinColumn(name = "pix_id")
-    )
+    @OneToMany(mappedBy = "account")
     private List<PixEntity> pixKeys = new ArrayList<>();
 }

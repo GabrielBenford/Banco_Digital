@@ -1,4 +1,6 @@
 package com.example.demo.Enums;
 
-public enum Status { PENDING, PROCESSING, COMPLETED, CANCELLED, FAILED
+import jakarta.validation.constraints.NotNull;
+
+public enum Status { @NotNull COMPLETED, @NotNull CANCELLED, @NotNull FAILED
 }

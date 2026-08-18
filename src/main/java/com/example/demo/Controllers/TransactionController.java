@@ -1,17 +1,19 @@
 package com.example.demo.Controllers;
 
 
-import com.example.demo.DTOs.PixRequestDTO;
+import com.example.demo.DTOs.Request.PixRequestDTO;
+import com.example.demo.DTOs.Response.TransactionResponse;
 import com.example.demo.Service.TransactionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 
 @RestController
-@RequestMapping("/V3/transaction")
+@RequestMapping("/v4/transaction")
 @RequiredArgsConstructor
 public class TransactionController {
 
@@ -20,7 +22,8 @@ public class TransactionController {
 
     @PostMapping("/{id}/pix")
     @ResponseStatus(HttpStatus.CREATED)
-    public void pixTransaction(@PathVariable Long id, @RequestBody @Valid PixRequestDTO pix, @RequestParam BigDecimal amount) {
-        transactionService.pixTransaction(pix, id, amount);
+    public ResponseEntity<String> pixTransaction(@PathVariable Long id, @RequestBody @Valid PixRequestDTO pix, @RequestParam BigDecimal amount) {
+        TransactionResponse response = transactionService.pixTransaction(pix, id, amount);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response.description() + ".  Status: " + response.status());
     }
 }

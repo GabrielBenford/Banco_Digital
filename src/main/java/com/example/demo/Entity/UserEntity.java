@@ -3,6 +3,8 @@ package com.example.demo.Entity;
 import com.example.demo.Enums.Activity;
 import com.example.demo.Enums.UserRoles;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -23,6 +25,7 @@ import java.util.List;
         @Index(name = "idx_email", columnList = "email")
 })
 public class UserEntity implements UserDetails {
+
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -47,11 +50,16 @@ public class UserEntity implements UserDetails {
     @Enumerated(EnumType.STRING)
     private Activity active;
 
+    @Column(name="roles", nullable = false)
+    @Enumerated(EnumType.STRING)
     private UserRoles roles;
 
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<AccountEntity> accounts = new ArrayList<>();
+
+
+
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -85,4 +93,6 @@ public class UserEntity implements UserDetails {
     public boolean isEnabled() {
         return UserDetails.super.isEnabled();
     }
+
+
 }
