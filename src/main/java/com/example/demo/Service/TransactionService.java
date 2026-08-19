@@ -41,7 +41,7 @@ public class TransactionService {
                         .getName();
 
         if (!origin.getUser().getEmail().equals(authenticatedEmail)) {
-            throw new BusinessException("You cannot transfer from another user's account");
+            throw new BusinessException("You cannot transfer from another user's account, you are not authorized to perform this action");
         }
         if (origin.getAccountStatus() != AccountStatus.ACTIVE) {
             throw new InaceptablebleAccount("Origin account is not active");
@@ -49,13 +49,13 @@ public class TransactionService {
 
 
         if (origin.getBalance().compareTo(amount) <= 0) {
-            throw new IllegalArgumentException("Insufficient balance");
+            throw new BusinessException("Insufficient balance");
         }
 
         PixEntity pixEntity = pixRepository.findByChavePix(pix.chavePix());
 
         if (pixEntity == null) {
-            throw new IllegalArgumentException("Pix key not found");
+            throw new BusinessException("Pix key not found");
         }
 
 
@@ -66,7 +66,7 @@ public class TransactionService {
         }
 
         if(destination.getId().equals(origin.getId())){
-            throw new IllegalArgumentException("Cannot transfer to the same account");
+            throw new BusinessException("Cannot transfer to the same account");
         }
 
         origin.setBalance(origin.getBalance().subtract(amount));

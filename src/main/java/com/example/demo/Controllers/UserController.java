@@ -23,13 +23,6 @@ public class UserController {
          return userService.findingUserByID(id);
 
     }
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<String> createUser(@Valid @RequestBody UserRequestDTO userRequestDTO) {
-        userService.createUser(userRequestDTO);
-        return ResponseEntity.status(HttpStatus.CREATED).body("User created successfully");
-    }
-
     @PutMapping
     @ResponseStatus(HttpStatus.ACCEPTED)
     public ResponseEntity<String> updateUser(@Valid @RequestBody UserRequestDTO userRequestDTO, @RequestParam Long id) {
