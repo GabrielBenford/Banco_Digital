@@ -43,73 +43,7 @@ Os principais objetivos durante o desenvolvimento foram:
 - Aplicar conceitos de idempotência em operações financeiras
 
 ---
-
-# 🚀 Como funciona o projeto
-
-## 🔐 Autenticação
-
-A API possui fluxo de cadastro e autenticação de usuários utilizando **Spring Security + JWT**.
-
-Fluxo:
-
-```text
-Cliente
-   │
-   ▼
-POST /v5/digital-bank/auth/register(Cria o usuário)
-   │
-   ▼
-POST /v5/digital-bank/auth/login(O usuário faz o login do sistema)
-   │
-   ▼
-Spring Security
-   │
-   ▼
-Validação das credenciais (O Spring faz a validação)
-   │
-   ▼
-TokenService (Um token é criado)
-   │
-   ▼
-JWT  (O usuário copia esse token no Bareer Toke)
-   │
-   ▼
-Cliente autenticado
-```
-
-
-
-
-# Contas
-
-```
-POST /v2/digital-bank/account
-
-Uma vez autenticado, o usuário pode criar quantas contas quiser
-que vão estar vinculadas a ele através de seu id. 
-```
-
-# Pix
-```
-POST /v3/digital-bank/pix/accounts/{accountId}
-
-Agora que o usuário criou sua conta, ele precisa criar sua chave-pix utilizando o id da sua conta.
-Cada chave pix deve ser única para cada conta.
-```
-# Transações
-```
-POST /v4/digital-bank/transaction/{id}/pix
-
-Para enviar um pix para outro usuário, basta colocar o id da conta do usuário,
-sua chave-pix e a quantidade de dinheiro que você queira enviar.
-
-```
----
-
-
-
-
-🛠️ Tecnologias utilizadas
+# 🛠️ Tecnologias utilizadas
 
 ## 🔹 Backend
 
@@ -154,6 +88,118 @@ sua chave-pix e a quantidade de dinheiro que você queira enviar.
 
 📦 Maven
 
+
+
+# 🚀 Como funciona o projeto
+
+##  Autenticação
+
+A API possui fluxo de cadastro e autenticação de usuários utilizando **Spring Security + JWT**.
+
+Fluxo:
+
+```text
+Cliente
+   │
+   ▼
+POST /v5/digital-bank/auth/register(Cria o usuário)
+   │
+   ▼
+POST /v5/digital-bank/auth/login(O usuário faz o login do sistema)
+   │
+   ▼
+Spring Security
+   │
+   ▼
+Validação das credenciais (O Spring faz a validação)
+   │
+   ▼
+TokenService (Um token é criado)
+   │
+   ▼
+JWT  (O usuário copia esse token no Bareer Toke)
+   │
+   ▼
+Cliente autenticado
+```
+
+
+
+
+## Contas
+
+```
+POST /v2/digital-bank/account
+
+Uma vez autenticado, o usuário pode criar quantas contas quiser
+que vão estar vinculadas a ele através de seu id. 
+```
+
+## Pix
+```
+POST /v3/digital-bank/pix/accounts/{accountId}
+
+Agora que o usuário criou sua conta, ele precisa criar sua chave-pix utilizando o id da sua conta.
+Cada chave pix deve ser única para cada conta.
+```
+## Transações
+```
+POST /v4/digital-bank/transaction/{id}/pix
+
+Para enviar um pix para outro usuário, basta colocar o id da conta do usuário,
+sua chave-pix e a quantidade de dinheiro que você queira enviar.
+
+```
+# Segurança
+
+## Idepotência
+
+Para não houver duplas transações se o usuário clicar duas vezes em mandar o pix ou por fatores externos acontecerem. O projeto possui uma
+idepotenceKey. Antes do pagamento ser completado uma chave da transação é criada, o banco verifica que essa chave nunca foi usada, processa o pagamento e salva o resultado no banco de dados atrelado a essa chave.
+
+Caso a mesma chave tente ser usada novamente, o banco percebe que já processou essa chave exata, não mexe no seu saldo e apenas devolve o comprovante que já estava salvo.
+
+---
+
+
+
+
+
+
+
+# 🐳 Executando com Docker
+
+## Clone o projeto
+
+```bash
+git clone https://github.com/GabrielBenford/Banco_Digital.git
+```
+
+## Execute os containers
+
+```bash
+docker-compose up --build
+```
+
+---
+
+# ▶️ Executando Localmente
+
+## Pré-requisitos
+- Java 21
+- Maven
+- Docker
+
+## Rodando aplicação
+
+```bash
+mvn spring-boot:run
+```
+# 🧪 Executando Testes
+
+```bash
+./mvnw test
+```
 
 ---
 # 👨‍💻 Autor
