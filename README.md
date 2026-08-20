@@ -172,7 +172,7 @@ Caso a mesma chave tente ser usada novamente, o banco percebe que já processou 
 ## Clone o projeto
 
 ```bash
-git clone https://github.com/GabrielBenford/Banco_Digital.git
+git clone https://github.com/GabrielBenford/Digital_Bank_System.git
 ```
 
 ## Execute os containers
