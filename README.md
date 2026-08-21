@@ -159,8 +159,27 @@ idepotenceKey. Antes do pagamento ser completado uma chave da transação é cri
 
 Caso a mesma chave tente ser usada novamente, o banco percebe que já processou essa chave exata, não mexe no seu saldo e apenas devolve o comprovante que já estava salvo.
 
+# Arquitetura do Projeto
+```
 ---
-
+     src    
+     ┣ main
+        ┣java
+     ┃    ┣ controllers
+     ┃    ┣ services
+     ┃    ┣ repositories
+     ┃    ┣ entities
+     ┃    ┣ dtos
+     ┃    ┣ enums
+     ┃  ┃ ┣ mapper
+     ┃    ┣  exceptions
+     ┃  ┃ ┗ config
+     ┃  ┗ resources
+     ┣ test
+        ┗ java
+             ┗serviceTest
+       ┗ resources
+```
 
 
 
@@ -200,7 +219,29 @@ mvn spring-boot:run
 ```bash
 ./mvnw test
 ```
+---
+# 📬 Endpoints Principais
 
+## 🔹 User
+- GET /user/{id}
+- PUT /user/{id}
+- DELETE /user/{id}
+  
+## 🔹 Account
+- GET /account/{id}
+- POST /account
+- PUT /account/{id}
+- DELETE /account/{id}
+
+## 🔹 Pix
+- POST /accounts/{accountId}
+  
+## 🔹 Transaction
+- POST transaction/{id}/pix
+  
+## 🔹 Authentication
+- POST auth/register
+- POST auth/login 
 ---
 # 👨‍💻 Autor
 
