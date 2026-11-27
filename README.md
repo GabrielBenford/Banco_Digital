@@ -149,15 +149,26 @@ POST /v4/digital-bank/transaction/{id}/pix
 Para enviar um pix para outro usuário, basta colocar o id da conta do usuário,
 sua chave-pix e a quantidade de dinheiro que você queira enviar.
 
+Toda transferência exige o header Idempotency-Key com um identificador único
+gerado pelo cliente (ex.: um UUID) para cada operação.
+
+Exemplo:
+POST /v4/digital-bank/transaction/1/pix?amount=50.00
+Idempotency-Key: 3f6c1b2a-8d4e-4c7a-9b1f-0e2d5a6c7b8d
+{ "chavePix": "jane.doe@example.com" }
+
 ```
 # Segurança
 
-## Idepotência
+## Idempotência
 
-Para não houver duplas transações se o usuário clicar duas vezes em mandar o pix ou por fatores externos acontecerem. O projeto possui uma
-idepotenceKey. Antes do pagamento ser completado uma chave da transação é criada, o banco verifica que essa chave nunca foi usada, processa o pagamento e salva o resultado no banco de dados atrelado a essa chave.
+Para não haver transações duplicadas quando o usuário clica duas vezes em "enviar" ou quando a rede reenvia a requisição, cada transferência Pix exige o header `Idempotency-Key`, gerado pelo cliente uma única vez por operação.
 
-Caso a mesma chave tente ser usada novamente, o banco percebe que já processou essa chave exata, não mexe no seu saldo e apenas devolve o comprovante que já estava salvo.
+Como funciona:
+1. Antes de mexer em qualquer saldo, a API procura a chave no banco.
+2. Se a chave já foi usada para a mesma conta e o mesmo valor, a API não debita de novo e apenas devolve o comprovante que já estava salvo.
+3. Se a chave já foi usada para uma transferência diferente, a API responde `409 Conflict`.
+4. A coluna `idempotency_key` tem constraint `UNIQUE`, e a transação é gravada antes da atualização dos saldos. Assim, se duas requisições com a mesma chave chegarem ao mesmo tempo, o banco barra a segunda, o `@Transactional` desfaz tudo e a API responde `409 Conflict`.
 
 # Arquitetura do Projeto
 ```

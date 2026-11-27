@@ -48,7 +48,7 @@ public class TransactionEntity {
     @Enumerated(EnumType.STRING)
     private Status status;
 
-    @Column(name = "idempotency_key", unique = true)
+    @Column(name = "idempotency_key", unique = true, nullable = false, updatable = false)
     private String idempotencyKey;
 
     @Column(name = "failure_reason")

@@ -22,8 +22,11 @@ public class TransactionController {
 
     @PostMapping("/{id}/pix")
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<String> pixTransaction(@PathVariable Long id, @RequestBody @Valid PixRequestDTO pix, @RequestParam BigDecimal amount) {
-        TransactionResponse response = transactionService.pixTransaction(pix, id, amount);
+    public ResponseEntity<String> pixTransaction(@PathVariable Long id,
+                                                 @RequestBody @Valid PixRequestDTO pix,
+                                                 @RequestParam BigDecimal amount,
+                                                 @RequestHeader("Idempotency-Key") String idempotencyKey) {
+        TransactionResponse response = transactionService.pixTransaction(pix, id, amount, idempotencyKey);
         return ResponseEntity.status(HttpStatus.CREATED).body(response.description() + ".  Status: " + response.status());
     }
 }
